@@ -1,0 +1,56 @@
+{
+  "prof_fall": {
+    "files": [
+      {
+        "type": "image",
+        "key": "prof_fall__f000",
+        "url": "assets/prof_fall/frame_000.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_fall__f001",
+        "url": "assets/prof_fall/frame_001.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_fall__f002",
+        "url": "assets/prof_fall/frame_002.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_fall__f003",
+        "url": "assets/prof_fall/frame_003.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_fall__f004",
+        "url": "assets/prof_fall/frame_004.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_fall__f005",
+        "url": "assets/prof_fall/frame_005.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_fall__f006",
+        "url": "assets/prof_fall/frame_006.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_fall__f007",
+        "url": "assets/prof_fall/frame_007.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_fall__f008",
+        "url": "assets/prof_fall/frame_008.png"
+      },
+      {
+        "type": "animation",
+        "key": "prof_fall__anims",
+        "url": "assets/prof_fall/animation.json"
+      }
+    ]
+  }
+}

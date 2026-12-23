@@ -1,0 +1,61 @@
+{
+  "chaser_fly": {
+    "files": [
+      {
+        "type": "image",
+        "key": "chaser_fly__f000",
+        "url": "assets/chaser_fly/frame_000.png"
+      },
+      {
+        "type": "image",
+        "key": "chaser_fly__f001",
+        "url": "assets/chaser_fly/frame_001.png"
+      },
+      {
+        "type": "image",
+        "key": "chaser_fly__f002",
+        "url": "assets/chaser_fly/frame_002.png"
+      },
+      {
+        "type": "image",
+        "key": "chaser_fly__f003",
+        "url": "assets/chaser_fly/frame_003.png"
+      },
+      {
+        "type": "image",
+        "key": "chaser_fly__f004",
+        "url": "assets/chaser_fly/frame_004.png"
+      },
+      {
+        "type": "image",
+        "key": "chaser_fly__f005",
+        "url": "assets/chaser_fly/frame_005.png"
+      },
+      {
+        "type": "image",
+        "key": "chaser_fly__f006",
+        "url": "assets/chaser_fly/frame_006.png"
+      },
+      {
+        "type": "image",
+        "key": "chaser_fly__f007",
+        "url": "assets/chaser_fly/frame_007.png"
+      },
+      {
+        "type": "image",
+        "key": "chaser_fly__f008",
+        "url": "assets/chaser_fly/frame_008.png"
+      },
+      {
+        "type": "image",
+        "key": "chaser_fly__f009",
+        "url": "assets/chaser_fly/frame_009.png"
+      },
+      {
+        "type": "animation",
+        "key": "chaser_fly__anims",
+        "url": "assets/chaser_fly/animation.json"
+      }
+    ]
+  }
+}

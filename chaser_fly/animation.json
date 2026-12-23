@@ -1,0 +1,66 @@
+{
+  "anims": [
+    {
+      "key": "chaser_fly",
+      "type": "frame",
+      "frameRate": 10,
+      "repeat": -1,
+      "frames": [
+        {
+          "key": "chaser_fly__f000",
+          "frame": "__BASE"
+        },
+        {
+          "key": "chaser_fly__f001",
+          "frame": "__BASE"
+        },
+        {
+          "key": "chaser_fly__f002",
+          "frame": "__BASE"
+        },
+        {
+          "key": "chaser_fly__f003",
+          "frame": "__BASE"
+        },
+        {
+          "key": "chaser_fly__f004",
+          "frame": "__BASE"
+        },
+        {
+          "key": "chaser_fly__f005",
+          "frame": "__BASE"
+        },
+        {
+          "key": "chaser_fly__f006",
+          "frame": "__BASE"
+        },
+        {
+          "key": "chaser_fly__f007",
+          "frame": "__BASE"
+        },
+        {
+          "key": "chaser_fly__f008",
+          "frame": "__BASE"
+        },
+        {
+          "key": "chaser_fly__f009",
+          "frame": "__BASE"
+        }
+      ]
+    }
+  ],
+  "textureSize": [
+    256,
+    128
+  ],
+  "contentBox": [
+    51,
+    22,
+    205,
+    124
+  ],
+  "origin": [
+    0.5,
+    0.9688
+  ]
+}

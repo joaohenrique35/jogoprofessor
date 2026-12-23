@@ -1,0 +1,66 @@
+{
+  "prof_collect": {
+    "files": [
+      {
+        "type": "image",
+        "key": "prof_collect__f000",
+        "url": "assets/prof_collect/frame_000.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_collect__f001",
+        "url": "assets/prof_collect/frame_001.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_collect__f002",
+        "url": "assets/prof_collect/frame_002.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_collect__f003",
+        "url": "assets/prof_collect/frame_003.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_collect__f004",
+        "url": "assets/prof_collect/frame_004.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_collect__f005",
+        "url": "assets/prof_collect/frame_005.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_collect__f006",
+        "url": "assets/prof_collect/frame_006.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_collect__f007",
+        "url": "assets/prof_collect/frame_007.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_collect__f008",
+        "url": "assets/prof_collect/frame_008.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_collect__f009",
+        "url": "assets/prof_collect/frame_009.png"
+      },
+      {
+        "type": "image",
+        "key": "prof_collect__f010",
+        "url": "assets/prof_collect/frame_010.png"
+      },
+      {
+        "type": "animation",
+        "key": "prof_collect__anims",
+        "url": "assets/prof_collect/animation.json"
+      }
+    ]
+  }
+}

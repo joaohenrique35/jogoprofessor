@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready" content="any">
+  <title>A MISSÃO DO PROFESSOR</title>
+  <style>
+    @font-face {
+      font-family: 'LilitaOne';
+      src: url('assets/fonts/LilitaOne-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'VarelaRound';
+      src: url('assets/fonts/VarelaRound-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #1b2838;
+      font-family: 'VarelaRound', system-ui, sans-serif;
+      color: #fff;
+    }
+
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #game-container canvas {
+      display: block;
+      touch-action: none;
+    }
+
+    /* Overlay Root */
+    #ui-root {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* HUD Bar */
+    #hud-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      flex-wrap: nowrap;
+    }
+
+    .hud-card {
+      background: rgba(20, 26, 40, 0.84);
+      border: 3px solid #2b1d14;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Left HUD: Portrait + Hearts + Energy */
+    #hud-player {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    #hud-portrait-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffe28a 0%, #f5a623 100%);
+      border: 3px solid #2b1d14;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    #hud-portrait {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .hud-vitals {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hud-hearts-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .heart-icon {
+      font-size: 20px;
+      line-height: 1;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
+    }
+
+    .heart-icon.empty {
+      opacity: 0.28;
+      filter: grayscale(1);
+    }
+
+    .energy-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .energy-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #b7e4ff;
+      text-transform: uppercase;
+    }
+
+    .energy-bar-bg {
+      width: 96px;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 2px solid #2b1d14;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    #hud-energy-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #35d07f 0%, #7ef29d 100%);
+      border-radius: 99px;
+      transition: width 0.08s linear;
+    }
+
+    /* Center HUD: Stage & Mission */
+    #hud-mission {
+      text-align: center;
+      padding: 6px 16px;
+      max-width: 340px;
+    }
+
+    #hud-stage-badge {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.8px;
+      color: #ffd54f;
+      text-transform: uppercase;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+    }
+
+    #hud-mission-name {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 18px;
+      line-height: 1.15;
+      color: #ffffff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.65);
+      margin-top: 1px;
+    }
+
+    /* Right HUD: Inventory + Score + Controls */
+    #hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #hud-inventory {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inv-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #hud-inv-icons {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .inv-mini-icon {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+    }
+
+    .inv-counter-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.1;
+    }
+
+    #hud-item-count {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 20px;
+      color: #7ef29d;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+    }
+
+    #hud-score {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd54f;
+    }
+
+    .hud-icon-btn {
+      pointer-events: auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 3px solid #2b1d14;
+      background: rgba(25, 34, 52, 0.88);
+      color: #fff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .hud-icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    /* Toast / Mission Banner */
+    #hud-toast {
+      position: fixed;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #2ecc71 0%, #1e9e54 100%);
+      border: 3px solid #1b281c;
+      border-radius: 18px;
+      padding: 10px 22px;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.38);
+      text-align: center;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 20px;
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+      z-index: 25;
+      pointer-events: none;
+      max-width: min(90vw, 480px);
+      animation: toastPop 0.28s cubic-bezier(0.22, 1.3, 0.36, 1);
+    }
+
+    #hud-toast.warn {
+      background: linear-gradient(180deg, #ff9f43 0%, #e67e22 100%);
+    }
+
+    #hud-toast.spooky {
+      background: linear-gradient(180deg, #8e44ad 0%, #5b2c6f 100%);
+    }
+
+    @keyframes toastPop {
+      0% { transform: translateX(-50%) scale(0.75); opacity: 0; }
+      100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+
+    /* Center Modal Screens (Title, Stage Clear, Game Over, Victory) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 30;
+      pointer-events: auto;
+      background: radial-gradient(circle at center, rgba(16, 22, 36, 0.48) 0%, rgba(10, 14, 24, 0.78) 100%);
+    }
+
+    #title-screen {
+      background: linear-gradient(180deg, rgba(12, 24, 38, 0.25) 0%, rgba(12, 24, 38, 0.65) 100%);
+    }
+
+    .modal-panel {
+      background: linear-gradient(180deg, #fffdf5 0%, #f4ebd0 100%);
+      color: #2b2118;
+      border: 4px solid #2b1d14;
+      border-radius: 26px;
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.42), inset 0 3px 0 #ffffff;
+      padding: 24px 28px;
+      max-width: min(92vw, 520px);
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-panel.spooky-theme {
+      background: linear-gradient(180deg, #2d1e42 0%, #1b132b 100%);
+      color: #f4ecff;
+      border-color: #9b59b6;
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .title-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .title-portrait {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 4px solid #2b1d14;
+      background: linear-gradient(180deg, #ffe28a 0%, #f5a623 100%);
+      object-fit: cover;
+      object-position: center top;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .game-title {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.05;
+      color: #e67e22;
+      -webkit-text-stroke: 1.5px #2b1d14;
+      text-shadow: 0 4px 0 #2b1d14;
+      margin: 0;
+      letter-spacing: 0.6px;
+    }
+
+    .modal-panel.spooky-theme .game-title {
+      color: #ff6b81;
+      -webkit-text-stroke: 1px #140a1f;
+      text-shadow: 0 4px 0 #140a1f;
+    }
+
+    .game-subtitle {
+      font-size: clamp(14px, 2.3vw, 18px);
+      font-weight: 700;
+      color: #4a3a28;
+      margin: 0;
+    }
+
+    .modal-panel.spooky-theme .game-subtitle {
+      color: #d6c2f0;
+    }
+
+    .floor-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 2px 0;
+    }
+
+    .floor-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 2px solid #2b1d14;
+      color: #fff;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .floor-pill.f1 { background: #2ecc71; }
+    .floor-pill.f2 { background: #f39c12; }
+    .floor-pill.f3 { background: #8e44ad; }
+
+    .controls-hint {
+      font-size: 13px;
+      color: #5c4b37;
+      background: rgba(43, 29, 20, 0.08);
+      padding: 7px 14px;
+      border-radius: 12px;
+      line-height: 1.35;
+    }
+
+    .modal-panel.spooky-theme .controls-hint {
+      color: #d9caf2;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.8px;
+      padding: 12px 32px;
+      min-height: 52px;
+      border-radius: 18px;
+      border: 3px solid #2b1d14;
+      background: linear-gradient(180deg, #4cd964 0%, #27ae60 100%);
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+      box-shadow: 0 5px 0 #1b5e35;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1b5e35;
+    }
+
+    .btn-secondary {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 18px;
+      padding: 10px 22px;
+      min-height: 48px;
+      border-radius: 16px;
+      border: 3px solid #2b1d14;
+      background: linear-gradient(180deg, #5dade2 0%, #2e86c1 100%);
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 0 #1b4f72;
+      cursor: pointer;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1b4f72;
+    }
+
+    .stats-grid {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .stat-box {
+      background: rgba(43, 29, 20, 0.08);
+      border: 2px solid rgba(43, 29, 20, 0.25);
+      border-radius: 14px;
+      padding: 8px 16px;
+      min-width: 112px;
+    }
+
+    .modal-panel.spooky-theme .stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .stat-val {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 24px;
+      color: #e67e22;
+    }
+
+    .modal-panel.spooky-theme .stat-val {
+      color: #ffd54f;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    /* Touch Controls */
+    #touch-controls {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 6px 4px;
+      pointer-events: none;
+    }
+
+    #touch-controls.active {
+      display: flex;
+    }
+
+    .touch-pad-left {
+      display: flex;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .touch-pad-right {
+      display: flex;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid #2b1d14;
+      background: rgba(255, 245, 220, 0.82);
+      color: #2b1d14;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4);
+      touch-action: none;
+      cursor: pointer;
+      transition: transform 0.06s ease, background 0.08s ease;
+    }
+
+    .touch-btn.jump-btn {
+      width: 74px;
+      height: 74px;
+      background: rgba(76, 217, 100, 0.88);
+      color: #fff;
+      font-size: 16px;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .touch-btn.pressed {
+      transform: translateY(3px) scale(0.95);
+      background: #ffd54f;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    /* Responsive tweaks for compact phones / editor panes */
+    @media (max-width: 820px) {
+      #hud-top {
+        gap: 6px;
+      }
+      .hud-card {
+        padding: 5px 9px;
+        border-radius: 13px;
+      }
+      #hud-portrait-wrap {
+        width: 42px;
+        height: 42px;
+      }
+      .energy-bar-bg {
+        width: 72px;
+      }
+      #hud-mission {
+        padding: 5px 10px;
+      }
+      #hud-stage-badge {
+        font-size: 11px;
+      }
+      #hud-mission-name {
+        font-size: 14px;
+      }
+      .inv-mini-icon {
+        width: 20px;
+        height: 20px;
+      }
+      #hud-item-count {
+        font-size: 16px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      #hud-top {
+        flex-wrap: wrap;
+        padding-left: 38px; /* Clear top-left host Play menu on narrow phones */
+      }
+      #hud-mission {
+        order: 3;
+        width: 100%;
+        max-width: none;
+        padding: 4px 10px;
+      }
+      #hud-inv-icons {
+        display: none;
+      }
+      .energy-label {
+        display: none;
+      }
+      #hud-toast {
+        top: 122px;
+        font-size: 16px;
+        padding: 8px 16px;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <div id="ui-root">
+    <!-- Top HUD -->
+    <div id="hud-top" class="hidden">
+      <div id="hud-player" class="hud-card">
+        <div id="hud-portrait-wrap">
+          <img id="hud-portrait" src="assets/sprites/professor_portrait.png" alt="Professor">
+        </div>
+        <div class="hud-vitals">
+          <div class="hud-hearts-row" id="hud-hearts" aria-label="Vidas">
+            <span class="heart-icon">❤️</span>
+            <span class="heart-icon">❤️</span>
+            <span class="heart-icon">❤️</span>
+          </div>
+          <div class="energy-wrap">
+            <span class="energy-label">Energia</span>
+            <div class="energy-bar-bg">
+              <div id="hud-energy-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="hud-mission" class="hud-card">
+        <div id="hud-stage-badge">FASE 1 • TÉRREO</div>
+        <div id="hud-mission-name">Missão Compostagem</div>
+      </div>
+
+      <div id="hud-right">
+        <div id="hud-inventory" class="hud-card">
+          <div class="inv-group">
+            <div id="hud-inv-icons"></div>
+            <div class="inv-counter-box">
+              <span id="hud-item-count">0/8</span>
+              <span id="hud-score">0 PTS</span>
+            </div>
+          </div>
+        </div>
+        <button id="btn-restart-stage" class="hud-icon-btn" title="Reiniciar Fase (R)" aria-label="Reiniciar Fase">↺</button>
+        <button id="btn-mute" class="hud-icon-btn" title="Alternar Som" aria-label="Alternar Som">🔊</button>
+      </div>
+    </div>
+
+    <!-- Floating Banner / Toast -->
+    <div id="hud-toast" class="hidden"></div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls">
+      <div class="touch-pad-left">
+        <button id="touch-left" class="touch-btn" aria-label="Esquerda">◀</button>
+        <button id="touch-right" class="touch-btn" aria-label="Direita">▶</button>
+      </div>
+      <div class="touch-pad-right">
+        <button id="touch-jump" class="touch-btn jump-btn" aria-label="Pular">PULAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title Screen Overlay -->
+  <div id="title-screen" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="title-badge-row">
+        <img class="title-portrait" src="assets/sprites/professor_portrait.png" alt="Professor">
+        <div>
+          <h1 class="game-title">A MISSÃO DO PROFESSOR</h1>
+          <p class="game-subtitle">Uma aventura pelos três andares da escola.</p>
+        </div>
+      </div>
+      <div class="floor-pills">
+        <span class="floor-pill f1">1º Térreo: Compostagem</span>
+        <span class="floor-pill f2">2º Andar: Fotografias</span>
+        <span class="floor-pill f3">3º Andar: Fuga dos Monstros</span>
+      </div>
+      <div id="title-controls-hint" class="controls-hint">
+        <strong>Controles:</strong> A / D ou Setas para mover • Espaço para pular • R para reiniciar
+      </div>
+      <div class="cta-row">
+        <button id="btn-play" class="btn-primary" disabled>CARREGANDO...</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage Transition Modal -->
+  <div id="stage-clear-screen" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <h2 id="clear-title" class="game-title">MISSÃO CONCLUÍDA!</h2>
+      <p id="clear-subtitle" class="game-subtitle">Composteira abastecida com sucesso!</p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="clear-items" class="stat-val">8/8</div>
+          <div class="stat-lbl">Itens Coletados</div>
+        </div>
+        <div class="stat-box">
+          <div id="clear-score" class="stat-val">800</div>
+          <div class="stat-lbl">Pontuação</div>
+        </div>
+      </div>
+      <div class="cta-row">
+        <button id="btn-next-stage" class="btn-primary">PRÓXIMO ANDAR ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="gameover-screen" class="modal-backdrop hidden">
+    <div class="modal-panel spooky-theme">
+      <h2 class="game-title">FIM DE JOGO</h2>
+      <p id="gameover-subtitle" class="game-subtitle">Os monstros do 3º andar pegaram o professor!</p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="gameover-score" class="stat-val">0</div>
+          <div class="stat-lbl">Pontuação</div>
+        </div>
+      </div>
+      <div class="cta-row">
+        <button id="btn-retry" class="btn-primary">TENTAR NOVAMENTE</button>
+        <button id="btn-gameover-menu" class="btn-secondary">INÍCIO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div id="victory-screen" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="title-badge-row">
+        <img class="title-portrait" src="assets/sprites/professor_portrait.png" alt="Professor Vitorioso">
+        <div>
+          <h2 class="game-title">VITÓRIA!</h2>
+          <p class="game-subtitle">O professor chegou à Sala dos Professores em segurança!</p>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: #5c4b37;">
+        Compostagem concluída, fotografias históricas salvas e fuga épica do 3º andar!
+      </p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="victory-score" class="stat-val">0</div>
+          <div class="stat-lbl">Pontuação Final</div>
+        </div>
+        <div class="stat-box">
+          <div id="victory-hearts" class="stat-val">3/3 ❤️</div>
+          <div class="stat-lbl">Vidas Restantes</div>
+        </div>
+      </div>
+      <div class="cta-row">
+        <button id="btn-play-again" class="btn-primary">JOGAR NOVAMENTE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="dist/bundle.js"></script>
+</body>
+</html>
